@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corporate Document Approval</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="top-header">
+            <div class="header-content">
+                <h1>Document Approval Workflow</h1>
+                <p>Enterprise State Management System</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary">+ New Document</button>
+            </div>
+        </header>
+        
+        <!-- Stats Row -->
+        <section class="stats-row">
+            <div class="stat-card">
+                <span class="stat-title">Total Documents</span>
+                <span class="stat-value" th:text="${totalDocs}">0</span>
+            </div>
+            <div class="stat-card approved-stat">
+                <span class="stat-title">Approved</span>
+                <span class="stat-value" th:text="${approvedDocs}">0</span>
+            </div>
+            <div class="stat-card pending-stat">
+                <span class="stat-title">Pending</span>
+                <span class="stat-value" th:text="${pendingDocs}">0</span>
+            </div>
+            <div class="stat-card rejected-stat">
+                <span class="stat-title">Rejected</span>
+                <span class="stat-value" th:text="${rejectedDocs}">0</span>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <main class="main-layout">
+            <!-- Left Column: Documents -->
+            <div class="documents-section">
+                <!-- Visual Filters / Search -->
+                <div class="filter-bar">
+                    <input type="text" placeholder="Search documents..." class="search-input">
+                    <div class="filter-chips">
+                        <span class="chip active">All</span>
+                        <span class="chip">Drafts</span>
+                        <span class="chip">Pending</span>
+                    </div>
+                </div>
+
+                <div class="document-list">
+                    <th:block th:each="doc : ${documents}">
+                        <div th:replace="~{fragments/document-card :: documentCard(doc=${doc})}"></div>
+                    </th:block>
+                </div>
+            </div>
+
+            <!-- Right Column: Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-card">
+                    <h3>Recent Activity</h3>
+                    <ul class="activity-list">
+                        <li th:each="activity : ${recentActivity}" class="activity-item">
+                            <span class="activity-dot"></span>
+                            <span th:text="${activity}">Activity text</span>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+        </main>
+    </div>
+</body>
+</html>

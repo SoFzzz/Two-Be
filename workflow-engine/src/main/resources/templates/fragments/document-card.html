@@ -1,0 +1,68 @@
+<div th:fragment="documentCard(doc)" 
+     class="document-card" 
+     th:classappend="${doc.currentState.stageName.toLowerCase()}"
+     th:id="'doc-' + ${doc.document.id}">
+    
+    <div class="doc-header">
+        <div>
+            <h3 th:text="${doc.document.title}">Document Title</h3>
+            <span class="doc-id" th:text="'ID: ' + ${doc.document.id}">ID: 123</span>
+        </div>
+        <span class="badge" th:text="${doc.currentState.stageName}">Status</span>
+    </div>
+
+    <!-- Progress Indicator -->
+    <div class="progress-indicator">
+        <div class="step" th:classappend="${true ? 'active' : ''}">Draft</div>
+        <div class="step-line" th:classappend="${doc.currentState.stageName != 'Draft' ? 'active' : ''}"></div>
+        <div class="step" th:classappend="${doc.currentState.stageName != 'Draft' ? 'active' : ''}">Review</div>
+        <div class="step-line" th:classappend="${doc.currentState.stageName == 'Approved' or doc.currentState.stageName == 'Rejected' ? 'active' : ''}"></div>
+        <div class="step" th:classappend="${doc.currentState.stageName == 'Approved' or doc.currentState.stageName == 'Rejected' ? 'active' : ''}">Decision</div>
+    </div>
+    
+    <div class="doc-meta-grid">
+        <div class="meta-item">
+            <span class="meta-label">Author</span>
+            <span class="meta-value" th:text="${doc.document.author}">John Doe</span>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">Created</span>
+            <span class="meta-value" th:text="${doc.document.formattedCreationDate}">Oct 24, 2026</span>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">Last Update</span>
+            <span class="meta-value" th:text="${doc.formattedLastUpdated}">Oct 25, 2026</span>
+        </div>
+    </div>
+    
+    <div class="doc-actions">
+        <!-- Action for Draft -->
+        <button th:if="${doc.currentState.stageName == 'Draft'}"
+                th:attr="hx-post='/documents/' + ${doc.document.id} + '/submit', hx-target='#doc-' + ${doc.document.id}, hx-swap='outerHTML'"
+                class="btn btn-primary btn-full">
+            Submit for Approval
+        </button>
+        
+        <!-- Actions for PendingApproval -->
+        <div class="action-group" th:if="${doc.currentState.stageName == 'PendingApproval'}">
+            <button th:attr="hx-post='/documents/' + ${doc.document.id} + '/approve', hx-target='#doc-' + ${doc.document.id}, hx-swap='outerHTML'"
+                    class="btn btn-success">
+                Approve
+            </button>
+            <button th:attr="hx-post='/documents/' + ${doc.document.id} + '/reject', hx-target='#doc-' + ${doc.document.id}, hx-swap='outerHTML'"
+                    class="btn btn-danger">
+                Reject
+            </button>
+        </div>
+        
+        <!-- Terminal states -->
+        <button th:if="${doc.currentState.stageName == 'Approved'}"
+                class="btn btn-disabled btn-full" disabled>
+            Document Approved
+        </button>
+        <button th:if="${doc.currentState.stageName == 'Rejected'}"
+                class="btn btn-disabled btn-full" disabled>
+            Document Rejected
+        </button>
+    </div>
+</div>
